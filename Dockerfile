@@ -47,7 +47,7 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && \
     /home/agent/.cargo/bin/cargo install --git https://github.com/rust-lang/mdBook.git mdbook
 
 ### Pi.Dev ###
-RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+RUN curl -fsSL https://pi.dev/install.sh | sh
 
 ### Playwright (Chromium browser as agent) ###
 RUN npx playwright install --with-deps chromium
