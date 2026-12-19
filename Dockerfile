@@ -8,17 +8,13 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
     build-essential \
     fd-find \
     ripgrep \
-    curl \
     btop \
     git \
     vim \
-    nodejs \
-    npm \
-    golang-go \
     python3 \
     python3-pip \
     python3-venv \
-    mingw-w64 \
+    cmake \
     clang \
     lld \
     llvm \
@@ -26,22 +22,24 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
     pandoc \
     imagemagick \
     libgtk-3-0t64 \
+    libpcap-dev \
     && /usr/bin/ln -sf /usr/bin/fdfind /usr/local/bin/fd \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-### UV ###
-ENV UV_INSTALL_DIR=/usr/local/bin
-RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+### CodeGraph ###
+RUN npm install -g @colbymchenry/codegraph
+
+### Playwright (global package) ###
+RUN npm install -g playwright@latest
 
 WORKDIR /home/agent
 USER agent
 
 ### Rust ###
-RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-RUN /home/agent/.cargo/bin/rustup target add \
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && \
+    /home/agent/.cargo/bin/rustup target add \
     x86_64-unknown-linux-gnu \
-    x86_64-pc-windows-gnu \
-    x86_64-pc-windows-msvc \
+    x86_64-unknown-linux-musl \
     wasm32-unknown-unknown \
     wasm32-wasip1 && \
     /home/agent/.cargo/bin/rustup component add rustfmt clippy rust-analyzer rust-src && \
@@ -51,22 +49,12 @@ RUN /home/agent/.cargo/bin/rustup target add \
 ### Pi.Dev ###
 RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 
-### Semble ###
-RUN /usr/local/bin/uv tool install semble
-
-### CodeGraph ###
-RUN /usr/bin/npm install -g @colbymchenry/codegraph
-
-### Playwright ###
-RUN /usr/bin/npm install -g playwright@latest && npx playwright install --with-deps chromium
-
-### Camofox Browser ###
-RUN /usr/bin/npm install -g camofox-browser@latest
+### Playwright (Chromium browser as agent) ###
+RUN npx playwright install --with-deps chromium
 
 ### Amend PATH
 ENV PATH="/home/agent/.local:$PATH"
 ENV PATH="/home/agent/.local/bin:$PATH"
 ENV PATH="/home/agent/.cargo/bin:$PATH"
-ENV NODE_PATH="/usr/local/lib/node_modules"
 
 ENTRYPOINT ["pi"]
