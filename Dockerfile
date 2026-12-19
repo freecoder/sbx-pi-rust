@@ -67,5 +67,6 @@ RUN /usr/bin/npm install -g camofox-browser@latest
 ENV PATH="/home/agent/.local:$PATH"
 ENV PATH="/home/agent/.local/bin:$PATH"
 ENV PATH="/home/agent/.cargo/bin:$PATH"
+ENV NODE_PATH="/usr/local/lib/node_modules"
 
 ENTRYPOINT ["pi"]
