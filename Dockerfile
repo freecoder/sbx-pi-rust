@@ -57,4 +57,3 @@ ENV PATH="/home/agent/.local:$PATH"
 ENV PATH="/home/agent/.local/bin:$PATH"
 ENV PATH="/home/agent/.cargo/bin:$PATH"
 
-ENTRYPOINT ["pi"]
